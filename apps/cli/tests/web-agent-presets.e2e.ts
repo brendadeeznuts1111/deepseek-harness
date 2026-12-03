@@ -607,7 +607,7 @@ describe('the shipped Web composition', () => {
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'bun').then(() => undefined),
     })
     try {
-      const names = toolNames(ctx, handle.agent)
+      const names = await toolNames(ctx, handle.agent)
       expect(names).toContain('bash')
       expect(names).toContain('bun')
       expect(ctx.agentPresets.serviceFor(handle.agent, 'bun')).toBeDefined()
@@ -626,7 +626,7 @@ describe('the shipped Web composition', () => {
     try {
       // Standard's whole catalog plus the tutorial consumers, and the
       // entry-local weather service mounted inside the preset realm.
-      const names = toolNames(ctx, handle.agent)
+      const names = await toolNames(ctx, handle.agent)
       expect(names).toContain('bash')
       expect(names).toContain('greet')
       expect(names).toContain('weather')
