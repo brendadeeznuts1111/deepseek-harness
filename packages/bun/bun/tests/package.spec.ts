@@ -43,7 +43,7 @@ describe('BunExecutor', () => {
     const ctx = new Context()
     await ctx.plugin(FakeBun)
     expect(ctx.bun).toBeInstanceOf(FakeBun)
-    expect(String(BUN_SETTINGS_NAMESPACE)).toBe('bun')
+    expect(BUN_SETTINGS_NAMESPACE).toBe('bun')
     const result = await ctx.bun.run(ctx.bun.resolve({ args: ['--version'] }))
     expect(result.stdout.text).toBe('--version')
     const handle = ctx.bun.start(ctx.bun.resolve({ args: ['test'] }))

@@ -2,7 +2,7 @@ import { chmodSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { findBunOnPath, resolveBunPath } from '@deepseek-ai/dsh-bun-local'
+import { findBunOnPath, resolveBunPath } from '../src/resolve.ts'
 
 describe('resolveBunPath', () => {
   it('accepts an existing configured path and rejects a missing one', () => {

@@ -514,7 +514,7 @@ export type Config = LocalConfig
 ## `@deepseek-ai/dsh-bun-local`
 
 - `inject`: `subprocess`
-- `source`: [`packages/bun/bun-local/src/index.ts:29`](../packages/bun/bun-local/src/index.ts)
+- `source`: [`packages/bun/bun-local/src/index.ts:27`](../packages/bun/bun-local/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config (all optional — `static Config` supplies the defaults). */

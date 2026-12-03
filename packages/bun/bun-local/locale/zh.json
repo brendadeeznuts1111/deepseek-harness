@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "本地 Bun 执行",
+    "description": "通过本地子进程执行 Bun 调用。"
+  }
+}

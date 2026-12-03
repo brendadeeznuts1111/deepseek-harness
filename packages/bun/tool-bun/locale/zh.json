@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bun 执行工具",
+    "description": "使用参数列表调用宿主 bun 可执行文件。"
+  }
+}

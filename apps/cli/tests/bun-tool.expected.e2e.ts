@@ -24,57 +24,57 @@ describe('bun tool assembled snapshot', () => {
       {
         "bunDescription": "Invoke the host \`bun\` executable with the given argument list (not a shell string). Each call is a fresh process: no cwd or environment persists between calls — pass \`workdir\` instead of using \`cd\`. Typical args: \`["--version"]\`, \`["run", "script.ts"]\`, \`["test"]\`. Non-zero exits are reported as \`[exit code: N]\`. Current harness environment facts are exposed through managed \`$DSH_*\` variables. Long output is truncated to its tail; the full output is saved to a file whose path is reported when available. Set \`run_in_background: true\` for long-running invocations: the call returns a job id immediately; read its output with \`job_output\` and stop it with \`job_kill\`.",
         "result": {
-          "content": [
-            {
-              "text": "1.2.3
+          "callId": "bun-tool-snapshot",
+          "result": {
+            "content": [
+              {
+                "text": "1.2.3
       ",
-              "type": "text",
-            },
-          ],
-          "isError": false,
-          "value": {
-            "aborted": false,
-            "exitCode": 0,
-            "kind": "foreground",
-            "signal": null,
-            "stderr": {
-              "text": "",
-              "truncated": false,
-            },
-            "stdout": {
-              "text": "1.2.3
+                "type": "text",
+              },
+            ],
+            "isError": false,
+            "value": {
+              "aborted": false,
+              "exitCode": 0,
+              "kind": "foreground",
+              "signal": null,
+              "stderr": {
+                "text": "",
+                "truncated": false,
+              },
+              "stdout": {
+                "text": "1.2.3
       ",
-              "truncated": false,
+                "truncated": false,
+              },
+              "timedOut": false,
+              "timeoutMs": 120000,
             },
-            "timedOut": false,
-            "timeoutMs": 120000,
           },
         },
         "tools": [
+          "apply_patch",
           "bash",
           "bun",
           "create_goal",
           "edit",
-          "exit_plan_mode",
           "get_goal",
           "glob",
           "grep",
-          "interrupt_agent",
           "job_kill",
           "job_list",
           "job_output",
           "list_agents",
-          "ralph",
           "read",
           "read_image",
           "send_message",
           "skill",
-          "str_replace_editor",
           "subagent",
           "subagent_fork",
           "todo_write",
           "update_goal",
-          "web_search",
+          "wait_agent",
           "workflow",
           "write",
         ],

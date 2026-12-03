@@ -12,10 +12,8 @@ import type { SubprocessCollect, SubprocessHandle, SubprocessOutputReader, Subpr
 import { clampTimeout, deadline, MAX_TIMER_DELAY_MS, timeoutOf } from '@deepseek-ai/dsh-timeout'
 import { resolveBunPath } from './resolve.ts'
 
-export { findBunOnPath, resolveBunPath } from './resolve.ts'
-
 /** Model-friendly environment overrides; a caller env entry still wins. */
-export const ENV_OVERRIDES = {
+const ENV_OVERRIDES = {
   NO_COLOR: '1',
   TERM: 'dumb',
   PAGER: 'cat',
@@ -65,7 +63,7 @@ function assertPositiveFinite(name: string, value: number): void {
  * @param config - the resolved section, schema-valid by construction.
  * @throws Error naming the field that cannot be used.
  */
-export function assertServiceableBunConfig(config: Config): void {
+function assertServiceableBunConfig(config: Config): void {
   const resolved = config as ResolvedConfig
   assertPositiveFinite('timeoutMs', resolved.timeoutMs)
   assertPositiveFinite('maxTimeoutMs', resolved.maxTimeoutMs)

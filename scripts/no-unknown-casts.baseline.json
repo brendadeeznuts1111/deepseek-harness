@@ -2,6 +2,12 @@
   "apps/cli/tests/built-bin.e2e.ts": {
     "e3b3858336ae260253abe549d2b763f5087ab4e8650f4eb5b323339eff0a6ce4": 1
   },
+  "apps/cli/tests/bun-tool.expected.e2e.ts": {
+    "0f7b4ad61d2fff30ff2cc86408d720c6fa011463b61c33bbc77d38aa86354fc3": 1
+  },
+  "apps/cli/tests/fixtures/bun-tool/snapshot.ts": {
+    "ca82665734ead2dc92140f8e2f04a686295e22f52a33bf1e5911d4004b66a815": 1
+  },
   "apps/cli/tests/profiles/acp/tests/acp.e2e.ts": {
     "e3b3858336ae260253abe549d2b763f5087ab4e8650f4eb5b323339eff0a6ce4": 1
   },
@@ -302,6 +308,9 @@
   "packages/boot/plugin-manager/tests/tools.spec.ts": {
     "29e5ec01ee79a9c66e7c5755f8c629c193db226dc08b29f16b5967957ad8602c": 1,
     "4dd1f265ec710503bb27f057a582099a1e9d8b5db80fb45f148e32fd2afb5325": 2
+  },
+  "packages/bun/tool-bun/tests/tools.spec.ts": {
+    "e3fdfd67813fc57b8a292f3092f42ed280e5076d5acbbb77e2af21ba807052cb": 1
   },
   "packages/bundle/headless/tests/headless.spec.ts": {
     "e1afcf3bd21c4348c25c31b75c3d96e12710fc3bb3165da6a77a48731cb7e737": 1
@@ -901,6 +910,13 @@
   },
   "packages/document/office-kit/tests/queue.spec.ts": {
     "bbe31b89b81048bb47c7158e78670deec5f2973286f9abc591290a8fdd851cf1": 1
+  },
+  "packages/examples/tutorial-tools/tests/tool-greet.spec.ts": {
+    "2e105d7d9346bc13389b74f43681eb376feeae98e71e86b453b37f8d84c75fa4": 1,
+    "68a1da39c20f3545c270112a819e8885de15cfbf314228d6b03d4a69c43e2244": 1,
+    "6ed2d5d1b2a6e9a0fc9eee1eac235f049c5aba2157262aa2dc5726441cfca218": 1,
+    "a71d449e4f08869d7252e64b16c450d6af25b73729ff02b3539c9f2bb82c7f46": 1,
+    "b91c91b31140986c1ef8fdb5f9a966d341e57659d46e643c72a9b4c8f956bcfb": 1
   },
   "packages/experimental/browser-use-runtime/src/index.ts": {
     "04bc8a44533574365dfedf563e2356458bcf95f990a00906938c977c1d683356": 1
