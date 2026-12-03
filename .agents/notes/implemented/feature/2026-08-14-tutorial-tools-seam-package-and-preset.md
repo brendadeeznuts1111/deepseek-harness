@@ -14,7 +14,7 @@ The Cordis tutorial capstone (`greet` + `weather` tools) lived as loose plugin f
 
 **Config is schema-validated and deployment-tunable.** `weather-local` takes `overrides` (exact match on the lowercased place name), `defaultTemperatureC`, `defaultCondition`; `weather-web` takes `apiUrl`, `timeoutMs`; `tool-greet` takes `maxWords`, `fallbackGreeting`. Every field defaults through schemastery; `assertServiceableWeatherConfig` refuses unusable values at mount.
 
-**The tools ship as the `tutorial` agent preset.** `apps/cli/config/agent-presets/tutorial/` copies `standard` and adds the weather rows inside one `isolate: { weather: true }` realm, so each session gets its own provider instance while the consumers resolve the same realm. `@deepseek-ai/dsh-tutorial-tools` is an `apps/cli` dependency so the rows resolve from the host composition base in installed layouts; subpath `tsconfig.base.json` paths keep the tsx/vitest source-plane resolution clean.
+**The tools ship as the `tutorial` agent preset.** `packages/bundle/web-app/presets/tutorial.patch.yml` copies `standard` and adds the weather rows inside one `isolate: { weather: true }` realm, so each session gets its own provider instance while the consumers resolve the same realm. `@deepseek-ai/dsh-tutorial-tools` is a `@deepseek-ai/dsh-web-app` dependency so the rows resolve from the host composition base in installed layouts; subpath `tsconfig.base.json` paths keep the tsx/vitest source-plane resolution clean.
 
 **The examples leaf is retired.** `examples/tutorial-tools` (src files, absolute-path overlay, READMEs) is removed; the package subpaths and the preset replace it. The scratch typecheck under `tmp/` now targets the package `src`.
 

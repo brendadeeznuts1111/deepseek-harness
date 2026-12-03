@@ -14,7 +14,7 @@ Cordis 教程收官工具（`greet` + `weather`）以松散插件文件的形式
 
 **配置经过 schema 校验且可由部署调优。** `weather-local` 接受 `overrides`（按小写地点名精确匹配）、`defaultTemperatureC`、`defaultCondition`；`weather-web` 接受 `apiUrl`、`timeoutMs`；`tool-greet` 接受 `maxWords`、`fallbackGreeting`。所有字段都经 schemastery 提供默认值；`assertServiceableWeatherConfig` 在挂载时拒绝不可用的值。
 
-**工具以 `tutorial` agent preset 的形式内置。** `apps/cli/config/agent-presets/tutorial/` 复制 `standard`，并在一个 `isolate: { weather: true }` realm 内追加 weather 行，因此每个会话获得自己的 provider 实例，消费方解析到同一 realm。`@deepseek-ai/dsh-tutorial-tools` 是 `apps/cli` 的依赖，因此这些行在已安装布局中能从 host 组合基址解析；`tsconfig.base.json` 的子路径映射保证了 tsx/vitest 的源码平面解析。
+**工具以 `tutorial` agent preset 的形式内置。** `packages/bundle/web-app/presets/tutorial.patch.yml` 复制 `standard`，并在一个 `isolate: { weather: true }` realm 内追加 weather 行，因此每个会话获得自己的 provider 实例，消费方解析到同一 realm。`@deepseek-ai/dsh-tutorial-tools` 是 `@deepseek-ai/dsh-web-app` 的依赖，因此这些行在已安装布局中能从 host 组合基址解析；`tsconfig.base.json` 的子路径映射保证了 tsx/vitest 的源码平面解析。
 
 **examples 叶节点退役。** `examples/tutorial-tools`（src 文件、绝对路径 overlay、README）被删除，由包子路径与 preset 取代。`tmp/` 下的临时 typecheck 改为指向包的 `src`。
 
