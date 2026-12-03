@@ -20,9 +20,9 @@ try {
   const session = ctx.sessions.create(agentId, { meta: { cwd: process.cwd() } })
   // Tool execution only needs the Session-backed identity; the full Agent surface is driver-owned.
   const agent = { id: agentId, session } as unknown as Agent
-  const schemas = ctx.tools.schemas(agent)
-  const tools = schemas.map(schema => schema.name).sort()
-  const bunSchema = schemas.find(schema => schema.name === 'bun')
+  const definitions = ctx.tools.getAll(agent)
+  const tools = definitions.map(definition => definition.name).sort()
+  const bunSchema = definitions.find(definition => definition.name === 'bun')
   const batch = await ctx.tools.execute({
     calls: [{
       type: 'tool-call',

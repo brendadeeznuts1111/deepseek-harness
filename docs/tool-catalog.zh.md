@@ -31,6 +31,7 @@
 | `@deepseek-ai/dsh-tool-bash` | `bash` | `ctx.workingDirectory`、`ctx.tools`、`ctx.shell`、`ctx.systemPrompt`、`ctx.shellEnv`、`ctx.jobs for run_in_background and the job-backed foreground path` | `tool/call`、`tool/result` | - | bash 工具是 bash 执行器 seam 面向模型的消费方。组合中有 job 注册表时，每次调用一启动就注册到通用 `ctx.jobs` 运行时，并通过 `job_*` 工具（来自 `@deepseek-ai/dsh-tool-jobs`）收集／停止；没有注册表或 `enableRunInBackground: false` 时，工具注册不带 `run_in_background` 参数的纯前台 schema。 |
 | `@deepseek-ai/dsh-tool-document` | `document_convert`、`document_recalculate`、`document_render` | `ctx.workingDirectory`、`ctx.tools`、`ctx.fs`、`ctx.agents`、`ctx.officeKit`、`ctx.attachments and ctx.llm for document_render` | `tool/call`、`tool/result with rendered image attachments`、`temporary converted files in the Office kit output store` | - | Agent 成功加载 Office 技能后，从下一步起向其声明这些工具；上一次请求头已声明 Office 工具时继续保留。未安装 LibreOffice Kit 时，已声明工具的调用以 Office 服务的 unavailable 错误失败。 |
 | `@deepseek-ai/dsh-tool-present` | `present` | `ctx.workingDirectory`、`ctx.tools`, `ctx.fs`, `ctx.agents` | `tool/call`, `deliverables/presented 在成功的最终结果之后`, `tool/result` | - | 交付归调用方 Session 所有；Web ui-deliverables 提供源文件打开与卡片。 |
+| `@deepseek-ai/dsh-tool-bun` | `bun` | `ctx.tools`、`ctx.bun`、`ctx.systemPrompt`、`ctx.shellEnv`、`ctx.jobs at call time for run_in_background` | `tool/call`、`tool/result` | - | bun 工具是需要显式启用的 Bun 执行器 seam 的面向模型消费方。`run_in_background` 运行会注册到通用 `ctx.jobs` 运行时，并通过 `@deepseek-ai/dsh-tool-jobs` 的 `job_*` 工具收集／停止；`enableRunInBackground` 配置（默认 true）在关闭时会完全移除该参数。`args` 是解析后的 bun 二进制之后的 argv，而不是 shell 字符串。 |
 | `@deepseek-ai/dsh-tool-pwsh` | `pwsh` | `ctx.workingDirectory`、`ctx.tools`、`ctx.shell`、`ctx.systemPrompt`、`ctx.shellEnv`、`ctx.jobs for run_in_background and the job-backed foreground path` | `tool/call`、`tool/result` | - | pwsh 工具是 Windows 组合中 bash 执行器 seam 的 PowerShell 方言消费方（由 `@deepseek-ai/dsh-pwsh-local` 等 PowerShell 执行器为 `ctx.shell` 提供后端）；除沙箱接口外，它逐项对应 bash 工具调用。使用 `run_in_background` 的运行会注册到通用 `ctx.jobs` 运行时，并通过 `job_*` 工具收集／停止；托管的 `DSH_*` 环境来自 `@deepseek-ai/dsh-shell-env`。每次调用都在新进程中运行，不使用持久 PTY 会话。路径采用原生 `C:\...` 形式，变量采用 `$env:NAME`。 |
 | `@deepseek-ai/dsh-tool-cordis` | `cordis_inspect` | `ctx.tools`, `ctx.cordisInspect` | `tool/call`, `tool/result` | - | Desktop 标准模式、创造模式和 SDK profile 提供一个只读运行时检查工具。省略 query 获取 provider 目录；传入 query 查询已声明的方法。Cordis host runner 提供检查注册表；Client 查询需要已连接页面。持久化变更编写为组合包，再通过 plugin_manager 安装。 |
 | `@deepseek-ai/dsh-tool-bash-persistent` | `bash` | `ctx.workingDirectory`、`ctx.tools`、`ctx.terminals`、`an owning Agent at execution time` | `tool/call`、`PTY shell state`、`tool/result` | - | 一个按所有者隔离的持久 bash 工具；部署组合提供 PTY 后端，并可覆盖面向模型的环境描述。 |
@@ -1123,6 +1124,53 @@ Agent 成功加载 Office 技能后，从下一步起向其声明这些工具；
 来源： [`packages/deliverables/tool-present/src/index.ts`](../packages/deliverables/tool-present/src/index.ts)
 
 交付归调用方 Session 所有；Web ui-deliverables 提供源文件打开与卡片。
+
+<a id="deepseek-aidsh-tool-bun"></a>
+
+## `@deepseek-ai/dsh-tool-bun`
+
+### `bun`
+
+使用给定的参数列表调用宿主 `bun` 可执行文件（不是 shell 字符串）。每次调用都是新进程：调用之间不保留工作目录或环境——请传入 `workdir`，不要使用 `cd`。典型参数：`["--version"]`、`["run", "script.ts"]`、`["test"]`。非零退出会报告为 `[exit code: N]`。托管的 `$DSH_*` 变量公开当前 harness 环境信息。较长的输出会截断，只保留尾部；如可用，完整输出会保存到文件并报告其路径。长时间运行的调用请设置 `run_in_background: true`：调用会立即返回 job id；用 `job_output` 读取输出，用 `job_kill` 停止。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "args": {
+      "type": "array",
+      "description": "Arguments after the bun executable, for example [\"--version\"] or [\"run\", \"script.ts\"].",
+      "items": {
+        "type": "string"
+      }
+    },
+    "description": {
+      "type": "string",
+      "description": "Clear, concise description of what this invocation does in active voice, 5-10 words."
+    },
+    "timeoutMs": {
+      "type": "number",
+      "description": "Timeout in milliseconds. The executor applies its configured default and cap."
+    },
+    "workdir": {
+      "type": "string",
+      "description": "Working directory for this invocation. Defaults to the session workspace."
+    },
+    "run_in_background": {
+      "type": "boolean",
+      "description": "Run in the background and return a job id immediately. No timeout applies."
+    }
+  },
+  "required": [
+    "args",
+    "description"
+  ]
+}
+```
+
+Source: [`packages/bun/tool-bun/src/index.ts`](../packages/bun/tool-bun/src/index.ts)
+
+bun 工具是需要显式启用的 Bun 执行器 seam 的面向模型消费方。`run_in_background` 运行会注册到通用 `ctx.jobs` 运行时，并通过 `@deepseek-ai/dsh-tool-jobs` 的 `job_*` 工具收集／停止；`enableRunInBackground` 配置（默认 true）在关闭时会完全移除该参数。`args` 是解析后的 bun 二进制之后的 argv，而不是 shell 字符串。
 
 <a id="deepseek-aidsh-tool-pwsh"></a>
 

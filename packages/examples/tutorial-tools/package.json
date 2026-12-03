@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-tutorial-tools",
   "description": "Tutorial capability seam: weather Service Definition, local and live-web providers, and the greet/weather tool consumers",
-  "version": "0.1.0-rc.5",
+  "version": "0.2.3-alpha.3",
   "publishConfig": {
     "access": "public"
   },
@@ -60,7 +60,9 @@
     "@deepseek-ai/dsh-storage-domain": "workspace:^",
     "@deepseek-ai/dsh-storage-json": "workspace:^",
     "@deepseek-ai/dsh-system-prompt": "workspace:^",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:^"
+    "@deepseek-ai/dsh-tool-testkit": "workspace:^",
+    "@deepseek-ai/dsh-tool-registry-native": "workspace:^",
+    "@deepseek-ai/dsh-session-projection": "workspace:^"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "workspace:^",

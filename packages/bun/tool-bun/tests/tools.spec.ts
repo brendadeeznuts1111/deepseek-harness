@@ -10,6 +10,7 @@ import { BunExecutor } from '@deepseek-ai/dsh-bun'
 import type { BunExecRequest, BunExecSpec, BunProcess, BunRunResult } from '@deepseek-ai/dsh-bun'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import type { Agent } from '@deepseek-ai/dsh-agent'
@@ -28,9 +29,10 @@ const stub = fileURLToPath(new URL('../../bun-local/tests/fixtures/bun-stub.mjs'
 
 async function setup(options: { background?: boolean; jobs?: boolean } = {}) {
   const ctx = new Context()
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
-  await ctx.plugin(SessionProjectionRegistry)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(AgentRegistry)
   if (options.jobs !== false) {
     await ctx.plugin(LocalJobRegistry)
@@ -117,7 +119,7 @@ describe('tool-bun', () => {
     const result = await call(ctx, { args: [stub, '--version'], description: 'Print bun version' })
     expect(result.isError).toBe(false)
     expect(text(result)).toBe('1.2.3\n')
-    const schema = ctx.tools.schemas().find(tool => tool.name === 'bun')
+    const schema = ctx.tools.getAll().find(tool => tool.name === 'bun')
     expect(schema?.description).toContain('Invoke the host `bun` executable')
     const view = ctx.tools.get('bun')?.presentCall?.({
       args: [stub, '--version'],
@@ -171,8 +173,10 @@ describe('tool-bun', () => {
 
   it('throws when background is requested without a jobs service', async () => {
     const ctx = new Context()
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(BashEnvPlugin)
     await ctx.plugin(FakeBun)
@@ -189,8 +193,10 @@ describe('tool-bun', () => {
 
   it('maps abort to isError and presents error cards', async () => {
     const ctx = new Context()
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(BashEnvPlugin)
     await ctx.plugin(FakeBun)
@@ -275,8 +281,10 @@ describe('tool-bun', () => {
 
   it('retains a spill path on a truncated foreground result', async () => {
     const ctx = new Context()
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(LocalSubprocessRuntime)
     ;(ctx.subprocess as LocalSubprocessRuntime).internals = { spillDir }
@@ -296,13 +304,15 @@ describe('tool-bun', () => {
 
   it('defaults background support when apply receives no config', async () => {
     const ctx = new Context()
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(BashEnvPlugin)
     await ctx.plugin(FakeBun)
     ToolBun.apply(ctx)
-    const schema = ctx.tools.schemas().find(tool => tool.name === 'bun')
+    const schema = ctx.tools.getAll().find(tool => tool.name === 'bun')
     expect(JSON.stringify(schema?.parameters)).toContain('run_in_background')
     const timed = await call(ctx, { args: ['--version'], description: 'Print version', timeoutMs: 50 })
     expect(timed.isError).toBe(false)

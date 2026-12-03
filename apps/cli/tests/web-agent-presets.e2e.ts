@@ -603,7 +603,7 @@ describe('the shipped Web composition', () => {
       ? stubDir
       : `${stubDir}${delimiter}${previousPath}`
     const handle = await ctx.agents.create({
-      sessionId: SessionId(`preset-bun-${randomUUID()}`),
+      sessionId: brandString<SessionId>(`preset-bun-${randomUUID()}`),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'bun').then(() => undefined),
     })
     try {
@@ -620,7 +620,7 @@ describe('the shipped Web composition', () => {
 
   it('composes the standard toolset plus the weather seam from `tutorial`', async () => {
     const handle = await ctx.agents.create({
-      sessionId: SessionId(`preset-tutorial-${randomUUID()}`),
+      sessionId: brandString<SessionId>(`preset-tutorial-${randomUUID()}`),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'tutorial').then(() => undefined),
     })
     try {

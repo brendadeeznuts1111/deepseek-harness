@@ -3,14 +3,18 @@ import { Context } from '@deepseek-ai/cordis'
 import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import LocalWeatherService from '../src/weather-local.ts'
 import * as ToolWeather from '../src/tool-weather.ts'
 
 async function harness() {
   const ctx = new Context()
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(LocalWeatherService, { overrides: { london: { temperatureC: 14, condition: 'drizzling' } } })
   await ctx.plugin(ToolWeather)
   return ctx
