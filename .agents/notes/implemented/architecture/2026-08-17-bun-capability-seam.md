@@ -28,3 +28,5 @@ Bun is a complete opt-in capability seam under `packages/bun/`:
 ## Consequences
 
 Selecting the Bun preset or applying `bun.overlay.yml` adds one tool and requires a spawnable host `bun` (or `bunPath`). Machines without Bun cannot load that composition. A later `bun-sandbox` provider can share `ctx.bun` without touching `ctx.shell` or Code Mode. The privileged-API overlay stays a separate `--patch`.
+
+The local provider and its tool mirror the Bash executor's process handling and terminal cards. The duplication gate records those clone pairs in `.jscpd-baseline.json` and fails only on new clones.
