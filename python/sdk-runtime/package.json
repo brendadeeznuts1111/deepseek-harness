@@ -163,6 +163,10 @@
     "@deepseek-ai/dsh-workflow-ptc": "workspace:*",
     "@deepseek-ai/dsh-working-directory": "workspace:*",
     "@deepseek-ai/dsh-workspace": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepseek-ai/dsh-bun-local": "workspace:*",
+    "@deepseek-ai/dsh-tool-bun": "workspace:*",
+    "@deepseek-ai/dsh-tutorial-tools": "workspace:*",
+    "@deepseek-ai/dsh-bun": "workspace:*"
   }
 }

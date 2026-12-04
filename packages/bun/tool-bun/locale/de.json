@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bun-Ausführungswerkzeug",
+    "description": "Ruft die bun-Binärdatei des Hosts mit einer Argumentliste auf."
+  }
+}

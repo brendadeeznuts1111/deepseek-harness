@@ -1,0 +1,7 @@
+# Bilingual-pair consistency record for tutorial.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/tutorial.md
+/tutorial-tools:
+  en: 6cbc969f9f6a6286
+  zh: 2fd704e1abd497de

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Execução local do Bun",
+    "description": "Executa chamadas Bun em subprocessos locais."
+  }
+}

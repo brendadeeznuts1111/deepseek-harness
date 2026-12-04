@@ -352,6 +352,7 @@ const subsystemGroups = [
   ['执行与工具', 'Execution and tools', [
     ['tools.md', '工具', 'Tools'],
     ['shell.md', 'Bash 执行', 'Bash execution'],
+    ['bun.md', 'Bun 执行', 'Bun execution'],
     ['subprocess.md', '子进程', 'Subprocesses'],
     ['terminal.md', 'PTY 会话', 'PTY sessions'],
     ['jobs.md', '后台任务', 'Background jobs'],
@@ -386,6 +387,7 @@ const subsystemGroups = [
     ['workspace.md', '工作区', 'Workspaces'],
     ['settings.md', '用户设置', 'User settings'],
     ['credentials.md', '用户凭据', 'User credentials'],
+    ['tutorial.md', '教程工具', 'Tutorial tools'],
   ]],
 ] as const
 

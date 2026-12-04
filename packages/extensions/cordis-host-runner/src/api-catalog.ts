@@ -574,6 +574,31 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'bun',
+    summary: 'Abstract Bun execution service.',
+    description: 'Abstract Bun execution service. Subclass, implement the abstract methods, and load the subclass as a plugin — it registers as `ctx.bun`.\n\nImplementations must honor these semantics:\n\n- run rejects only for infrastructure failures. Nonzero exits, timeout kills, and abort kills resolve with a BunRunResult.\n- start returns immediately; no timeout applies to background processes. `done` settles at process close and never rejects.\n- BunProcess.readOutput is incremental: consecutive reads never repeat output.',
+    methods: [
+      {
+        signature: 'abstract resolve(request: BunExecRequest): BunExecSpec',
+        description: 'Apply implementation-owned defaults and caps to a request before execution.',
+        parameters: [{ name: 'request', description: 'the caller\'s request; omitted fields get this implementation\'s defaults, capped fields are clamped.' }],
+        returns: 'the fully-specified spec to hand to {@link run}/{@link start}.',
+      },
+      {
+        signature: 'abstract run(spec: BunExecSpec): Promise<BunRunResult>',
+        description: 'Run Bun in the foreground; resolves when it finishes.',
+        parameters: [{ name: 'spec', description: 'a resolved spec from {@link resolve}, never a raw request.' }],
+        returns: 'the outcome; nonzero exits, timeout kills, and abort kills resolve with a descriptive result rather than reject.',
+      },
+      {
+        signature: 'abstract start(spec: BunExecSpec): BunProcess',
+        description: 'Start a background Bun process and return its handle immediately.',
+        parameters: [{ name: 'spec', description: 'a resolved spec from {@link resolve}, never a raw request.' }],
+        returns: 'the live process handle (reads, kill, quiescence promise).',
+      },
+    ],
+  },
+  {
     key: 'claudeCodeMods',
     summary: 'The bridge service: loaded mods, their hooks, and the harness listeners that raise their events.',
     description: 'The bridge service: loaded mods, their hooks, and the harness listeners that raise their events. Mods join through ClaudeCodeMods.add, which defineMod calls when a mod plugin mounts. The Remote methods let a Client draw each session\'s band above the prompt and press its buttons.',
@@ -5515,6 +5540,19 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'weather',
+    summary: 'Abstract current-weather service.',
+    description: 'Abstract current-weather service. Subclass, implement get, and load the subclass as a plugin — it registers as `ctx.weather` (one implementation per context; a second registration throws, which is cordis\' standard duplicate-service behavior).\n\nImplementations must honor these semantics:\n\n- get trims the location and rejects an empty one.\n- get rejects only for infrastructure or validation failures; a successful lookup always resolves a complete WeatherResult.',
+    methods: [
+      {
+        signature: 'abstract get(request: WeatherRequest): Promise<WeatherResult>',
+        description: 'Look up the current weather for one location.',
+        parameters: [{ name: 'request', description: 'the location to look up and optional caller cancellation.' }],
+        returns: 'the structured current-weather answer.',
+      },
+    ],
+  },
+  {
     key: 'web',
     summary: 'The web access service.',
     description: 'The web access service. Registered as `ctx.web` (one instance per context) and exposed to Clients as the `web` Remote namespace (`listProviders`).\n\nSelection semantics (resolved at execution time, never order-dependent):\n\n- A configured id that is registered and `available()` → that provider.\n- A configured id not registered → `WEB_PROVIDER_CONFIGURED_MISSING`.\n- A configured id registered but unavailable → `WEB_PROVIDER_CONFIGURED_UNAVAILABLE`.\n- No search id configured, and the provider assigned to the route of the model request the search serves is usable → that provider: `deepseek-official` (Messages search) on the `deepseek-official` and `deepseek-account` routes, `deepseek-search-api` on every other route and outside a model request.\n- No id configured, exactly one registered usable provider → that provider.\n- No id configured, multiple usable providers → `WEB_PROVIDER_AMBIGUOUS`.\n- No id configured, no usable provider → `WEB_PROVIDER_UNAVAILABLE`.',
@@ -7311,6 +7349,30 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'BundleRowInfo',
     declaration: 'export interface BundleRowInfo {\n    rowId: string;\n    moduleName: string;\n    meta?: PluginLocalizedMeta;\n    entryId?: PluginEntryId;\n}',
+  },
+  {
+    name: 'BunExecRequest',
+    declaration: 'export interface BunExecRequest {\n    args: readonly string[];\n    workdir?: string | undefined;\n    timeoutMs?: number | undefined;\n    stdoutMaxBytes?: number | undefined;\n    signal?: AbortSignal | undefined;\n    stdin?: string | undefined;\n    env?: Record<string, string> | undefined;\n    dshEnv?: DshEnvironment | undefined;\n}',
+  },
+  {
+    name: 'BunExecSpec',
+    declaration: 'export interface BunExecSpec {\n    args: readonly string[];\n    bunPath: string;\n    workdir: string;\n    timeoutMs: number;\n    stdoutMaxBytes: number;\n    signal?: AbortSignal | undefined;\n    stdin?: string | undefined;\n    env?: Record<string, string> | undefined;\n    dshEnv?: DshEnvironment | undefined;\n}',
+  },
+  {
+    name: 'BunProcess',
+    declaration: 'export interface BunProcess {\n    status: BunProcessStatus;\n    exitCode: number | null;\n    signal: NodeJS.Signals | null;\n    readonly done: Promise<void>;\n    readOutput(): BunProcessRead;\n    kill(): boolean;\n}',
+  },
+  {
+    name: 'BunProcessRead',
+    declaration: 'export interface BunProcessRead {\n    delta: string;\n    lossy: boolean;\n    stdoutSpillPath?: string;\n    stderrSpillPath?: string;\n}',
+  },
+  {
+    name: 'BunProcessStatus',
+    declaration: 'export type BunProcessStatus = \'running\' | \'completed\' | \'killed\';',
+  },
+  {
+    name: 'BunRunResult',
+    declaration: 'export interface BunRunResult {\n    exitCode: number | null;\n    signal: NodeJS.Signals | null;\n    timedOut: boolean;\n    aborted: boolean;\n    timeoutMs: number;\n    stdout: CollectedOutput;\n    stderr: CollectedOutput;\n}',
   },
   {
     name: 'ButtonProps',
@@ -12695,6 +12757,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'VoiceSelection',
     declaration: 'export interface VoiceSelection {\n    readonly voice: string;\n}',
+  },
+  {
+    name: 'WeatherRequest',
+    declaration: 'export interface WeatherRequest {\n    location: string;\n    signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'WeatherResult',
+    declaration: 'export interface WeatherResult {\n    location: string;\n    temperatureC: number;\n    condition: string;\n}',
   },
   {
     name: 'WebAdmission',

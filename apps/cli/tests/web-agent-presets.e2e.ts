@@ -7,7 +7,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node
 import { tmpdir } from 'node:os'
 import { readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'node:path'
+import { delimiter, dirname, join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import {
   initProfile,
@@ -292,7 +292,7 @@ describe('the shipped Web composition', () => {
   it('supplies both shipped presets, and only those, from the system root', async () => {
     const listed = await ctx.agentPresets.list()
 
-    expect(listed.map(preset => preset.id).sort()).toEqual(['cordis', 'minimal', 'ptc', 'standard'])
+    expect(listed.map(preset => preset.id).sort()).toEqual(['bun', 'cordis', 'minimal', 'ptc', 'standard', 'tutorial'])
     expect(listed.every(preset => !('path' in preset))).toBe(true)
     expect(ctx.agentPresets.defaultId).toBe('standard')
   })
@@ -589,6 +589,48 @@ describe('the shipped Web composition', () => {
       expect(handle.agent.session.snapshotEvents().some(event => event.type === 'compaction/start'
         && event.data.turn !== null)).toBe(true)
       expect(adapter.requests.some(request => request.purpose === 'compaction')).toBe(true)
+    } finally {
+      await handle.dispose()
+    }
+  })
+
+  it('composes the standard toolset plus the bun seam from `bun`', async () => {
+    const stubDir = await mkdtemp(join(tmpdir(), 'dsh-bun-preset-'))
+    const stubName = process.platform === 'win32' ? 'bun.exe' : 'bun'
+    await writeFile(join(stubDir, stubName), '')
+    const previousPath = process.env.PATH
+    process.env.PATH = previousPath === undefined || previousPath.length === 0
+      ? stubDir
+      : `${stubDir}${delimiter}${previousPath}`
+    const handle = await ctx.agents.create({
+      sessionId: brandString<SessionId>(`preset-bun-${randomUUID()}`),
+      setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'bun').then(() => undefined),
+    })
+    try {
+      const names = await toolNames(ctx, handle.agent)
+      expect(names).toContain('bash')
+      expect(names).toContain('bun')
+      expect(ctx.agentPresets.serviceFor(handle.agent, 'bun')).toBeDefined()
+    } finally {
+      await handle.dispose()
+      if (previousPath === undefined) delete process.env.PATH
+      else process.env.PATH = previousPath
+    }
+  })
+
+  it('composes the standard toolset plus the weather seam from `tutorial`', async () => {
+    const handle = await ctx.agents.create({
+      sessionId: brandString<SessionId>(`preset-tutorial-${randomUUID()}`),
+      setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'tutorial').then(() => undefined),
+    })
+    try {
+      // Standard's whole catalog plus the tutorial consumers, and the
+      // entry-local weather service mounted inside the preset realm.
+      const names = await toolNames(ctx, handle.agent)
+      expect(names).toContain('bash')
+      expect(names).toContain('greet')
+      expect(names).toContain('weather')
+      expect(ctx.agentPresets.serviceFor(handle.agent, 'weather')).toBeDefined()
     } finally {
       await handle.dispose()
     }

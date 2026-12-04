@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bun execution tool",
+    "description": "Invoke the host bun executable with an argument list."
+  }
+}
