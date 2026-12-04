@@ -602,23 +602,38 @@ describe('the shipped Web composition', () => {
     process.env.PATH = previousPath === undefined || previousPath.length === 0
       ? stubDir
       : `${stubDir}${delimiter}${previousPath}`
+    const standard = await ctx.agents.create({
+      sessionId: brandString<SessionId>(`preset-standard-ref-${randomUUID()}`),
+      setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
+    })
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>(`preset-bun-${randomUUID()}`),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'bun').then(() => undefined),
     })
     try {
-      const names = await toolNames(ctx, handle.agent)
-      expect(names).toContain('bash')
-      expect(names).toContain('bun')
+      // The EXACT delta from standard, not a spot-check: the preset claims to
+      // copy it, and a stale row omission is invisible to name sampling.
+      const catalog = (names: string[]): string[] => names.filter(name => name !== 'glob' && name !== 'grep')
+      const standardNames = catalog(await toolNames(ctx, standard.agent))
+      const names = catalog(await toolNames(ctx, handle.agent))
+      expect(names).toEqual([...standardNames, 'bun'].sort())
+      expect(names).toContain('apply_patch')
+      expect(names).toContain('cordis_inspect')
+      expect(names).not.toContain('interrupt_agent')
       expect(ctx.agentPresets.serviceFor(handle.agent, 'bun')).toBeDefined()
     } finally {
       await handle.dispose()
+      await standard.dispose()
       if (previousPath === undefined) delete process.env.PATH
       else process.env.PATH = previousPath
     }
   })
 
   it('composes the standard toolset plus the weather seam from `tutorial`', async () => {
+    const standard = await ctx.agents.create({
+      sessionId: brandString<SessionId>(`preset-standard-ref-${randomUUID()}`),
+      setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'standard').then(() => undefined),
+    })
     const handle = await ctx.agents.create({
       sessionId: brandString<SessionId>(`preset-tutorial-${randomUUID()}`),
       setup: agentCtx => ctx.agentPresets.mount(agentCtx, 'tutorial').then(() => undefined),
@@ -626,13 +641,17 @@ describe('the shipped Web composition', () => {
     try {
       // Standard's whole catalog plus the tutorial consumers, and the
       // entry-local weather service mounted inside the preset realm.
-      const names = await toolNames(ctx, handle.agent)
-      expect(names).toContain('bash')
-      expect(names).toContain('greet')
-      expect(names).toContain('weather')
+      const catalog = (names: string[]): string[] => names.filter(name => name !== 'glob' && name !== 'grep')
+      const standardNames = catalog(await toolNames(ctx, standard.agent))
+      const names = catalog(await toolNames(ctx, handle.agent))
+      expect(names).toEqual([...standardNames, 'greet', 'weather'].sort())
+      expect(names).toContain('apply_patch')
+      expect(names).toContain('cordis_inspect')
+      expect(names).not.toContain('interrupt_agent')
       expect(ctx.agentPresets.serviceFor(handle.agent, 'weather')).toBeDefined()
     } finally {
       await handle.dispose()
+      await standard.dispose()
     }
   })
 

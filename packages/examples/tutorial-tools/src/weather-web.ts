@@ -39,8 +39,11 @@ function parseForecast(data: unknown): ForecastPayload {
     throw new Error('weather-web: endpoint answered non-JSON-object')
   }
   const { temperatureC, condition } = data as Record<string, unknown>
-  if (typeof temperatureC !== 'number' || typeof condition !== 'string') {
-    throw new Error('weather-web: response must carry numeric temperatureC and string condition')
+  if (typeof temperatureC !== 'number' || !Number.isFinite(temperatureC)) {
+    throw new Error('weather-web: response must carry a finite numeric temperatureC')
+  }
+  if (typeof condition !== 'string' || condition.trim() === '') {
+    throw new Error('weather-web: response must carry a non-empty string condition')
   }
   return { temperatureC, condition }
 }

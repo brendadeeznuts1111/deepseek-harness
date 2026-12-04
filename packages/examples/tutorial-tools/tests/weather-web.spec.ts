@@ -74,7 +74,19 @@ describe('weather-web provider', () => {
   it('rejects a body missing the forecast fields', async () => {
     stubFetch(async () => new Response(JSON.stringify({ temperatureC: 'warm' }), { status: 200 }))
     const ctx = await mount()
-    await expect(ctx.weather.get({ location: 'Berlin' })).rejects.toThrow('weather-web: response must carry numeric temperatureC and string condition')
+    await expect(ctx.weather.get({ location: 'Berlin' })).rejects.toThrow('weather-web: response must carry a finite numeric temperatureC')
+  })
+
+  it('rejects a non-finite temperature the JSON parser accepts', async () => {
+    stubFetch(async () => new Response('{"temperatureC":1e999,"condition":"windy"}', { status: 200 }))
+    const ctx = await mount()
+    await expect(ctx.weather.get({ location: 'Berlin' })).rejects.toThrow('weather-web: response must carry a finite numeric temperatureC')
+  })
+
+  it('rejects a blank condition', async () => {
+    stubFetch(async () => new Response(JSON.stringify({ temperatureC: 12, condition: '   ' }), { status: 200 }))
+    const ctx = await mount()
+    await expect(ctx.weather.get({ location: 'Berlin' })).rejects.toThrow('weather-web: response must carry a non-empty string condition')
   })
 
   it('propagates a network failure', async () => {
